@@ -1,0 +1,161 @@
+/* DANGER ZONE — ARCTIC AURORA · HUD + title + results styling.
+   Deep indigo glass panels, ice-blue text, amber score. All panels stay
+   inside the frame at 1280x800 and at 768x480. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #060a1c;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #e8f1ff; }
+#app, #app canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+
+/* ---------- shared panels ---------- */
+.mission-panel, .score-box, .time-box, .ace-bar, .ship-bar, .gauge,
+.minimap-wrap, .bottom-bar {
+  background: rgba(8, 14, 38, 0.72); border: 1px solid rgba(140, 190, 255, 0.35);
+  border-radius: 10px; backdrop-filter: blur(2px);
+}
+.bar-track { background: rgba(255, 255, 255, 0.14); border-radius: 5px; overflow: hidden; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.mission-panel { position: absolute; top: 12px; left: 12px; width: 300px; padding: 10px 12px; }
+.mission-title { color: #ffd27a; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
+.mission-brief { font-size: 12.5px; line-height: 1.35; color: #d6e4ff; margin-top: 4px; }
+.mission-obj { font-size: 12.5px; font-weight: 700; color: #9fd8ff; margin-top: 6px; }
+.carrier-hp { font-size: 11.5px; color: #8fe3b0; margin-top: 3px; font-weight: 700; }
+
+.score-box { position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  text-align: center; padding: 6px 22px 8px; min-width: 190px; }
+.score-label { font-size: 11px; letter-spacing: 3px; color: #9fb6dd; }
+.score-val { font-size: 30px; font-weight: 900; line-height: 1.05; color: #fff; }
+.chain-val { font-size: 13px; font-weight: 800; color: #ffd27a; }
+.craft-name { font-size: 12px; font-weight: 700; color: #7fe0ff; margin-top: 2px; }
+
+.time-box { position: absolute; top: 12px; right: 12px; text-align: right; padding: 6px 14px 8px; }
+.time-label { font-size: 11px; letter-spacing: 3px; color: #9fb6dd; }
+.time-val { font-size: 30px; font-weight: 900; line-height: 1.05; color: #fff; }
+.win-lose { font-size: 11px; color: #c9d8f2; margin-top: 2px; white-space: nowrap; }
+
+.ace-bar, .ship-bar { position: absolute; left: 50%; transform: translateX(-50%);
+  width: 330px; padding: 7px 12px 8px; text-align: center; }
+.ace-bar { top: 108px; }
+.ship-bar { top: 158px; }
+.ace-name { color: #c9a7ff; font-weight: 800; font-size: 13px; }
+.ship-name { color: #ff9d9d; font-weight: 800; font-size: 13px; }
+.ace-bar .bar-track, .ship-bar .bar-track { height: 9px; margin-top: 5px; }
+.ace-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #7b5cff, #c9a7ff); }
+.ship-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff5a3c, #ff9d6b); }
+.ace-phase { font-size: 11.5px; color: #d9ccff; margin-top: 4px; font-weight: 700; }
+
+.gauges { position: absolute; top: 128px; right: 12px; display: flex; flex-direction: column; gap: 8px; }
+.gauge { width: 118px; padding: 7px 10px 8px; }
+.gauge-label { font-size: 10.5px; letter-spacing: 2px; color: #9fb6dd; }
+.gauge-val { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.1; }
+.gauge-track { height: 5px; background: rgba(255,255,255,0.14); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.gauge-fill { height: 100%; width: 0%; background: #7fe0ff; }
+
+.lock-warn { position: absolute; top: 218px; left: 50%; transform: translateX(-50%);
+  background: rgba(120, 10, 10, 0.85); border: 1px solid #ff6b6b; color: #ffd9d9;
+  font-weight: 900; font-size: 15px; padding: 7px 16px; border-radius: 8px; letter-spacing: 1px; }
+.banner { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(8, 14, 38, 0.85); border: 1px solid rgba(140, 190, 255, 0.5);
+  color: #fff; font-weight: 900; font-size: 19px; padding: 12px 26px; border-radius: 10px;
+  letter-spacing: 1px; text-align: center; white-space: nowrap; }
+.damage-flash { position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 120px rgba(255, 40, 20, 0); transition: box-shadow 0.12s; }
+
+.minimap-wrap { position: absolute; left: 12px; bottom: 64px; padding: 7px 8px 6px; }
+.map-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #ffd27a; margin-bottom: 4px; }
+#minimap { display: block; width: 200px; height: 200px; border-radius: 4px; }
+
+.bottom-bar { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px; white-space: nowrap; }
+.bottom-bar .bar-track { width: 96px; height: 10px; }
+.bar-label { font-size: 11px; font-weight: 800; letter-spacing: 1px; color: #9fb6dd; }
+.bar-val { font-size: 12.5px; font-weight: 800; color: #fff; min-width: 34px; }
+.fuel-fill { height: 100%; width: 100%; background: #58e07a; }
+.hull-fill { height: 100%; width: 100%; background: #ffb347; }
+.g-fill { height: 100%; width: 10%; background: #7fe0ff; }
+.thr-fill { height: 100%; width: 0%; background: #58e07a; }
+
+.cockpit-panel { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%);
+  display: flex; gap: 10px; background: rgba(6, 10, 28, 0.88); border: 1px solid rgba(140,190,255,0.4);
+  border-radius: 10px; padding: 10px 16px; }
+.cockpit-dial { text-align: center; min-width: 64px; }
+.cockpit-dial span { display: block; font-size: 10px; letter-spacing: 2px; color: #9fb6dd; }
+.cockpit-dial b { font-size: 19px; color: #aef3ff; }
+
+.controls-line { position: absolute; bottom: 58px; right: 12px; max-width: 620px;
+  white-space: nowrap; text-align: right; font-size: 11px; line-height: 1.5; color: rgba(214, 228, 255, 0.75); }
+
+/* ---------- title ---------- */
+.title-screen { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-start; padding-top: 26px;
+  background: linear-gradient(180deg, rgba(6,10,28,0.55) 0%, rgba(6,10,28,0.12) 34%, rgba(6,10,28,0.30) 100%);
+  text-align: center; overflow-y: auto; }
+.title-kicker { font-size: 13px; letter-spacing: 4px; color: #bcd6ff; font-weight: 700; }
+.title-main { font-size: 84px; font-weight: 900; letter-spacing: 6px; line-height: 1.02;
+  color: #ffd27a; text-shadow: 0 0 26px rgba(255, 190, 80, 0.45), 0 3px 0 rgba(0,0,0,0.35); }
+.title-sub { font-size: 16px; letter-spacing: 5px; color: #e8f1ff; font-weight: 700; margin-top: 2px; }
+.title-section-label { margin-top: 16px; font-size: 12px; letter-spacing: 3px; color: #9fd8ff; font-weight: 800; }
+.map-picker { display: flex; gap: 10px; margin-top: 8px; }
+.map-card { width: 236px; padding: 10px 12px; text-align: left; cursor: pointer;
+  background: rgba(8, 14, 38, 0.78); border: 2px solid rgba(140,190,255,0.30); border-radius: 10px; }
+.map-card.selected { border-color: #ffd27a; box-shadow: 0 0 16px rgba(255, 210, 122, 0.45); }
+.map-card h3 { font-size: 15px; color: #ffd27a; letter-spacing: 0.5px; }
+.map-card p { font-size: 11.5px; line-height: 1.4; color: #d6e4ff; margin-top: 4px; }
+.map-card .map-tag { font-size: 10.5px; color: #7fe0ff; font-weight: 800; margin-top: 5px; letter-spacing: 1px; }
+.craft-picker { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.craft-card { width: 148px; padding: 9px 10px; text-align: left; cursor: pointer;
+  background: rgba(8, 14, 38, 0.78); border: 2px solid rgba(140,190,255,0.30); border-radius: 10px; }
+.craft-card.selected { border-color: #ffd27a; box-shadow: 0 0 16px rgba(255, 210, 122, 0.45); }
+.craft-card h3 { font-size: 13.5px; letter-spacing: 0.5px; }
+.craft-card .craft-role { font-size: 10.5px; color: #9fb6dd; margin-top: 2px; }
+.craft-card .craft-stats { font-size: 11px; font-weight: 700; color: #bcd6ff; margin-top: 5px; }
+.craft-desc { margin-top: 8px; font-size: 13px; color: #ffe9b0; font-style: italic; }
+.mission-list { margin-top: 14px; background: rgba(8, 14, 38, 0.78);
+  border: 1px solid rgba(140,190,255,0.30); border-radius: 10px; padding: 10px 18px; }
+.mission-row { font-size: 13.5px; color: #d6e4ff; padding: 4px 6px; cursor: pointer; border-radius: 6px; }
+.mission-row b { color: #ffd27a; }
+.mission-row.selected { background: rgba(255, 210, 122, 0.16); outline: 1px solid rgba(255,210,122,0.55); }
+.title-controls { position: static; max-width: none; text-align: center; margin-top: 12px; }
+.fly-btn { margin-top: 14px; pointer-events: auto; cursor: pointer; border: none;
+  background: linear-gradient(180deg, #ffc85e, #ff9d2e); color: #241300;
+  font-size: 19px; font-weight: 900; letter-spacing: 1px; padding: 13px 34px;
+  border-radius: 12px; box-shadow: 0 4px 24px rgba(255, 157, 46, 0.5); }
+.fly-btn.secondary { background: linear-gradient(180deg, #3a4a7a, #22305e); color: #dbe8ff;
+  font-size: 15px; padding: 10px 26px; box-shadow: none; margin-left: 8px; }
+.title-hint { margin-top: 9px; font-size: 12px; color: rgba(214,228,255,0.8); padding-bottom: 20px; }
+
+/* ---------- results ---------- */
+.results-screen { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center;
+  justify-content: center; background: rgba(4, 7, 20, 0.72); }
+.results-card { width: 560px; max-width: 92vw; background: rgba(8, 14, 38, 0.94);
+  border: 1px solid rgba(255, 210, 122, 0.5); border-radius: 14px; padding: 24px 30px 22px; text-align: center; }
+.results-kicker { font-size: 12px; letter-spacing: 4px; color: #9fb6dd; }
+.results-headline { font-size: 24px; font-weight: 900; color: #ff8a5c; margin-top: 6px; line-height: 1.15; white-space: nowrap; }
+.results-headline.win { color: #7fe0a8; }
+.results-grade { font-size: 44px; font-weight: 900; color: #ffd27a; margin: 6px 0 10px; line-height: 1; }
+.results-stats { text-align: left; }
+.stat-row { display: flex; justify-content: space-between; padding: 5px 2px;
+  border-bottom: 1px solid rgba(140,190,255,0.18); font-size: 13.5px; }
+.stat-row span { color: #9fb6dd; letter-spacing: 1px; }
+.stat-row b { color: #fff; }
+.results-card .fly-btn { margin-top: 16px; }
+
+/* ---------- pause ---------- */
+.pause-screen { position: fixed; inset: 0; z-index: 12; display: flex; align-items: center;
+  justify-content: center; background: rgba(4, 7, 20, 0.6); }
+.pause-card { background: rgba(8, 14, 38, 0.94); border: 1px solid rgba(140,190,255,0.45);
+  border-radius: 14px; padding: 26px 40px; text-align: center; }
+.pause-card h2 { font-size: 24px; letter-spacing: 2px; color: #ffd27a; }
+.pause-card p { margin-top: 8px; font-size: 13.5px; color: #d6e4ff; }
+
+@media (max-width: 900px) {
+  .title-main { font-size: 54px; }
+  .mission-panel { width: 230px; }
+  .map-card { width: 200px; }
+  .craft-card { width: 128px; }
+  .controls-line { display: none; }
+  .minimap-wrap { bottom: 56px; }
+  #minimap { width: 150px; height: 150px; }
+}
